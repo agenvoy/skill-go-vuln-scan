@@ -13,6 +13,7 @@ description: 對 Go 專案做弱點掃描並彙整成單一報告：Semgrep、go
 - 範圍只限 Go 專案本體：必須有 `go.mod`（沒有就停止並告知）。只掃 Go 程式碼與 `go.mod`/`go.sum`，不掃非專案資料。
 - 一律排除：`.claude/`（含 worktrees）、`node_modules/`、`.git/`、`vendor/`、`.doc/`、`.idea/`、`.vscode/`、`dist/`、`build/`，以及其他非 Go 的前端或文件目錄。巢狀 `go.mod`（如 worktree 副本）不掃。
 - 未追蹤的 `.env`、`.env.*` 與其他 `.gitignore` 排除的檔案（本機設定、產物）不算專案內容：任何指令都不讀、不 `cat`／`sed`／`grep`／`head`，也不查它們的 git 狀態；掃描工具只餵已追蹤的檔案（見 `references/tools.md`），彙整腳本仍以 `git check-ignore` 剔除漏網項目。報告完全不提這些檔案，只寫剔除筆數。已追蹤（`git ls-files` 有列）的檔案即使符合 `.gitignore` 規則仍要掃。
+- 目標已有 `.doc/go-vuln-scan/` 或本 skill 產生的 CI 設定 → 讀本 skill 的 `CHANGELOG.md` 定位差異：「破壞性變更」全部項目逐項比對既有產物，命中即直接修改；回應中列出命中項與改動。
 - 輸出目錄 `.doc/go-vuln-scan/<yyyyMMddHHmm>/`（工作目錄下，時間以 `date +%Y%m%d%H%M` 取得，同一次掃描沿用同一個），每個工具一個 `.sarif`。
 - 檢查工具：`command -v semgrep gosec govulncheck trivy gitleaks`，列出缺少者。
 - 缺少的工具直接安裝，不需再問（使用者已授權安裝掃描相依套件）：
@@ -105,3 +106,12 @@ PR 階段只擋「相對 baseline 新增」的問題。
 - 每日/每週：ZAP + 全量 SCA 重掃（抓新公布 CVE）
 
 SARIF 上傳：小團隊用 GitHub Code Scanning / GitLab Security Dashboard；多專案用 DefectDojo 去重追蹤。
+
+## CHANGELOG 維護
+
+修改本 skill 的 `SKILL.md`／`scripts/`／`references/` 時，同一次改動內：
+
+1. 更新 `CHANGELOG.md` 的「最新改動」日期
+2. 本次含移除行為或需既有產物端處理的變更 → 寫進「破壞性變更」（一項一行、新者在上，寫清楚「既有產物中找什麼 → 改成什麼」）；新增與修正不記錄。CHANGELOG 不寫版號
+
+**為何：** 讀完整規範（本檔＋`scripts/`＋`references/`）即得最新規範；CHANGELOG 只負責快速定位既有產物與最新規範的差異，命中即直接修改。只記破壞性變更，檔案不隨改動無限增長，落後多次的專案也能一次看完必須處理的項目；新增與修正的結果已在現行規範內，重跑即自動取得。
