@@ -1,7 +1,7 @@
-最後更新：2026-11-30
+最後更新：2026-12-07
 
 > [!NOTE]
-> 此 README 由 [SKILL](https://github.com/agenvoy/skill-readme-generate) 生成，英文版請參閱 [這裡](../README.md)。<br>
+> 此 README 由 [SKILL](https://github.com/agenvoy/skill-readme-generate) 生成。<br>
 > 此 skill 的實作內容全由 agent 生成，開發者僅針對 input / output 進行調整。
 
 ***
@@ -11,7 +11,11 @@
 </p>
 
 <p align="center">
-<a href="LICENSE"><img src="https://img.shields.io/github/license/agenvoy/skill-go-vuln-scan?include_prereleases&style=for-the-badge" alt="License"></a>
+<a href="../LICENSE"><img src="https://img.shields.io/github/license/agenvoy/skill-go-vuln-scan?include_prereleases&style=for-the-badge" alt="License"></a>
+</p>
+
+<p align="center">
+<a href="../README.md">English</a> · <strong>繁體中文</strong> · <a href="./README.ja.md">日本語</a> · <a href="./README.ko.md">한국어</a>
 </p>
 
 ***
@@ -23,16 +27,17 @@
 - [功能特點](#功能特點)
 - [架構](#架構)
 - [授權](#授權)
+- [Author](#author)
 
 ## 功能特點
 
 > 安裝至 `<skills-dir>/go-vuln-scan/` · [完整文件](./doc.zh.md)
 
-- **五工具統一 SARIF** — Semgrep、gosec、govulncheck、Trivy、Gitleaks 全部輸出 SARIF，由彙整腳本依規則與位置去重成單一清單，缺少的工具自動安裝。
-- **只掃 Git 追蹤檔** — 以 `git ls-files` 白名單建立專案外的隔離副本，未追蹤的 `.env` 與本機產物從不被讀取，`go:embed` 資源以空白替代檔維持可編譯。
-- **逐筆原始碼排查** — 每筆發現都回到原始碼追資料來源，判定為高／中／低／誤報／待確認，不以規則名稱或工具嚴重度直接定案。
-- **依命中程式碼比對 baseline** — 以 SARIF 指紋或程式碼片段雜湊辨識同一筆，行號位移不算新增，PR 只擋相對上次新增的問題。
-- **門檻驅動的單一報告** — 高風險 7 天、中風險 30 天、已追蹤密鑰立即擋合併，結論與修補追蹤寫進同一份 `report.md`。
+- **五工具統一 SARIF** — Semgrep、gosec、govulncheck、Trivy 與 Gitleaks 統一輸出 SARIF，彙整腳本自動去重、過濾 suppression 並安裝缺少的工具。
+- **只掃 Git 追蹤檔** — 以追蹤白名單在專案外建立隔離副本，未追蹤的密鑰檔與本機產物絕不被讀取，並以空白替代檔維持嵌入式資源與 CGO 可編譯。
+- **逐筆原始碼排查** — 每筆發現皆回到原始碼追蹤資料來源，判定為高、中、低風險、誤報或待確認，不直接沿用規則名稱或工具嚴重度。
+- **依命中程式碼比對 baseline** — 透過 SARIF 指紋或程式碼片段雜湊辨識同一筆弱點，行號位移不計為新增，PR 門檻只阻擋新引入的問題。
+- **門檻驅動的單一報告** — 高風險七天內修補、中風險三十天內修補、已追蹤密鑰立即阻擋合併，所有結論與修補追蹤集中在同一份報告。
 
 ## 架構
 
@@ -51,4 +56,16 @@ graph TB
 
 ## 授權
 
-本專案採用 [MIT LICENSE](LICENSE)。
+本專案採用 [MIT LICENSE](../LICENSE)。
+
+## Author
+
+Just [open an issue](https://github.com/agenvoy/skill-go-vuln-scan/issues/new) to share an idea.
+
+<a href="https://github.com/agenvoy/skill-go-vuln-scan/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=agenvoy/skill-go-vuln-scan&cache_bust=2026-12-07" alt="skill-go-vuln-scan contributors" />
+</a>
+
+***
+
+©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)

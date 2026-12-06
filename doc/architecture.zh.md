@@ -1,6 +1,6 @@
 # go-vuln-scan - 架構
 
-最後更新：2026-11-30
+最後更新：2026-12-07
 
 > 返回 [README](./README.zh.md)
 
@@ -44,47 +44,53 @@ graph TB
 
 ## Module: isolate.py（追蹤檔隔離）
 
-以 `git ls-files --stage -z` 為唯一白名單，在專案外建立兩份掃描輸入。
+以 `git ls-files --stage -z` 為唯一白名單，在專案外建立互不重疊的 `src` 與 `go` 兩份掃描輸入，並檢查 `go.mod` 本地 `replace`。
 
 ```mermaid
 graph TB
     subgraph isolate.py
-        LS[git ls-files --stage -z] --> Mode{mode 100644/100755?}
+        Guard[路徑保護<br/>專案外、互不相同且非巢狀] --> LS[git ls-files --stage -z]
+        LS --> Mode{mode 100644/100755?}
         Mode -->|否| Skip[略過符號連結與 submodule]
         Mode -->|是| Excl{位於排除目錄?}
         Excl -->|是| Skip
         Excl -->|否| Nested{位於巢狀 go.mod 下?}
         Nested -->|是| Skip
-        Nested -->|否| Sel[只選 .go 與根 go.mod/go.sum]
-        Sel --> CopySrc[複製到 src 副本]
-        Sel --> CopyGo[複製到 go 副本]
-        Sel --> Embed[解析 //go:embed]
+        Nested -->|否| CopySrc[複製全部已追蹤檔至 src 副本]
+        Nested -->|否| SelGo[篩選 Go/CGO/組語與根 go.mod/go.sum]
+        SelGo --> CopyGo[複製至 go 副本]
+        SelGo --> Embed[解析 //go:embed]
         Embed --> Stub[在 go 副本建立空白替代檔]
+        SelGo --> RepCheck[檢查 go.mod 本地 replace]
     end
-    Repo[專案根] --> LS
-    CopySrc --> Out[stdout JSON<br/>copied / embed_stubs / nested_modules]
+    Repo[專案根] --> Guard
+    CopySrc --> Out[stdout JSON<br/>copied / go_copied / embed_stubs<br/>nested_modules / local_replaces]
     Stub --> Out
+    RepCheck --> Out
 ```
 
 ## Module: summarize_sarif.py（彙整與比對）
 
-讀取輸出目錄內所有 `.sarif`，推估嚴重度、計算指紋、去重並剔除 `.gitignore` 命中。
+讀取輸出目錄內所有 `.sarif`，正規化隔離副本路徑、過濾 suppression、推估嚴重度、計算指紋、去重並剔除 `.gitignore` 命中。
 
 ```mermaid
 graph TB
     subgraph summarize_sarif.py
-        Load[讀取 *.sarif] -->|解析失敗| Unread[unreadable 清單]
-        Load --> Sev{有 security-severity?}
+        Load[讀取 *.sarif<br/>保留 0 發現工具] -->|解析失敗| Unread[unreadable 清單]
+        Load --> Supp{有 suppressions?}
+        Supp -->|是| CountSupp[略過並計入 suppressed]
+        Supp -->|否| Norm[路徑正規化<br/>--copy-root 與 file:// 解碼]
+        Norm --> Sev{有 security-severity?}
         Sev -->|是| Score[分數換算<br/>≥9 Critical / ≥7 High / ≥4 Medium]
         Sev -->|否| Level[level 推估<br/>error/warning/note]
-        Load --> FP[指紋<br/>partialFingerprints → snippet 雜湊 → 原始碼行 → 行號]
-        Score --> Dedup[依 規則+檔案+指紋 去重<br/>合併工具來源]
+        Norm --> FP[指紋<br/>排序 partialFingerprints → snippet 雜湊 → 原始碼行 → 行號]
+        Score --> Dedup[依 規則+檔案+指紋 去重<br/>合併工具並取較高嚴重度]
         Level --> Dedup
         FP --> Dedup
         Dedup --> Ignore[git check-ignore 剔除]
         Ignore --> Print[各工具 x 嚴重度 / 清單]
         Ignore --> Diff[baseline 差異<br/>新增 / 已修復 / 持續]
-        Ignore --> JSON[summary.json]
+        Ignore --> JSON[summary.json<br/>findings / suppressed / diff]
     end
     Base[baseline 目錄] --> Diff
 ```
@@ -96,8 +102,8 @@ graph TB
 ```mermaid
 graph LR
     subgraph src 副本
-        Semgrep[Semgrep<br/>p/golang]
-        Trivy[Trivy fs]
+        Semgrep[Semgrep<br/>--metrics=off p/golang]
+        Trivy[Trivy fs<br/>--scanners vuln]
         Gitleaks[Gitleaks<br/>--redact=100]
     end
     subgraph go 副本 GOWORK=off
@@ -126,14 +132,14 @@ sequenceDiagram
     participant M as summarize_sarif.py
     participant R as report.md
     U->>A: /go-vuln-scan
-    A->>A: 確認 go.mod、build tag、工具版本
-    A->>I: 專案根、src 副本、go 副本
-    I-->>A: copied / embed_stubs / nested_modules
+    A->>A: 確認 go.mod、build tag、工具版本與 +dirty
+    A->>I: 專案根、mktemp src 副本、go 副本
+    I-->>A: copied / go_copied / embed_stubs / nested_modules / local_replaces
     A->>S: 並行掃描兩份副本
     S-->>A: 各工具 .sarif
-    A->>A: 刪除兩份副本
-    A->>M: 輸出目錄 + --repo + --baseline
-    M-->>A: 去重清單、剔除筆數、baseline 差異
+    A->>M: 輸出目錄 + --repo + --copy-root + --baseline
+    M-->>A: 去重清單、剔除與 suppressed 筆數、baseline 差異
+    A->>A: 刪除兩份副本（含失敗時）
     A->>A: 逐筆讀原始碼、追資料來源、判定
     A->>R: 依範本寫入並讀回核對行號
     A-->>U: 報告路徑與結論
@@ -161,3 +167,7 @@ stateDiagram-v2
     待確認 --> [*]
     沿用判定 --> [*]
 ```
+
+***
+
+©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)
