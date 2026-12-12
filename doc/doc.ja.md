@@ -210,7 +210,3 @@ python3 -I summarize_sarif.py <dir> [--repo <root>] [--copy-root <dir> ...] [--b
 ### レポート構成
 
 `report.md` は `references/report-template.md` に準拠します：サマリー（判定結果、`.gitignore` と `suppressed` を含む件数、範囲とツールバージョン、未カバーツール、前回差分）→ 高／中／低リスク（`status` 列付き）→ 要確認 → 誤検知 → 除外済み（`.gitignore` は件数のみでファイル名非記載）→ 例外一覧 → 修正追跡 → 備考（`isolate.py` 出力）。該当なしのセクションは空欄にせず「なし」と記載し、シークレットの平文は出力しません。例外一覧と修正追跡にはユーザー提供データのみを記載します。
-
-***
-
-©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)

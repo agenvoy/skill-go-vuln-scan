@@ -210,7 +210,3 @@ Each `findings` entry has `rule`, `path`, `line`, `fingerprint`, `severity`, `to
 ### Report Structure
 
 `report.md` follows `references/report-template.md`: summary (verdict, counts per judgment including `.gitignore` and `suppressed`, scope and tool versions, uncovered tools, diff with the previous scan) → High/Medium/Low (with `status` column) → Unconfirmed → False positives → Excluded (count only for `.gitignore`, no filenames) → Exceptions → Remediation tracking → Notes (`isolate.py` output). Empty sections read "None"; secrets are never shown in plain text; exceptions and remediation tracking contain only user-provided data.
-
-***
-
-©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)

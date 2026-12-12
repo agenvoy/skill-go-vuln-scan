@@ -210,7 +210,3 @@ python3 -I summarize_sarif.py <dir> [--repo <root>] [--copy-root <dir> ...] [--b
 ### 보고서 구조
 
 `report.md`는 `references/report-template.md`를 따릅니다: 요약(판정, `.gitignore` 및 `suppressed` 포함 건수, 범위 및 도구 버전, 미적용 도구, 이전 스캔 대비 차이) → 높음/중간/낮음 위험(`status` 열 포함) → 확인 필요 → 오탐 → 제외됨(`.gitignore`는 파일명 없이 총건수만 기재) → 예외 목록 → 조치 추적 → 비고(`isolate.py` 출력). 항목이 없는 섹션은 "없음"으로 기재하며 시크릿 평문은 출력하지 않습니다. 예외 목록과 조치 추적에는 사용자가 제공한 데이터만 기록합니다.
-
-***
-
-©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)

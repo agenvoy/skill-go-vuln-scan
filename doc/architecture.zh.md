@@ -167,7 +167,3 @@ stateDiagram-v2
     待確認 --> [*]
     沿用判定 --> [*]
 ```
-
-***
-
-©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)

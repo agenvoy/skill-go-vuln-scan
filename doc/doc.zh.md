@@ -210,7 +210,3 @@ python3 -I summarize_sarif.py <dir> [--repo <root>] [--copy-root <dir> ...] [--b
 ### 報告結構
 
 `report.md` 依 `references/report-template.md`：摘要（結論、各判定筆數含 `.gitignore` 與 `suppressed`、範圍與工具版本、未涵蓋、與上次差異）→ 高／中／低風險（含 `狀態(新增/持續/-)` 欄）→ 待確認 → 誤報 → 已排除（`.gitignore` 只列總筆數不列檔名）→ 例外清單 → 修補追蹤 → 附註（`isolate.py` 輸出）。各節無項目寫「無」；Secrets 不貼明文；例外清單與修補追蹤只填使用者提供的資料。
-
-***
-
-©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)
